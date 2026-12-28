@@ -19,7 +19,7 @@ const Login = () => {
       await login(email, password)
       navigate('/')
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Check your credentials.')
+      setError(err.response?.data?.message || err.response?.data?.errors?.[0]?.msg || 'Login failed. Check your credentials.')
     } finally {
       setLoading(false)
     }

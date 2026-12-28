@@ -1,0 +1,18 @@
+/*
+ * Tailwind CSS v4 entry (utilities only).
+ *
+ * Deliberately NOT `@import "tailwindcss"`: that pulls in Preflight, a global
+ * reset that would restyle existing pages (headings, buttons, links, borders).
+ * Here we load only the theme tokens and the utility classes.
+ *
+ * `important` is required because the existing vanilla CSS (styles.css) is
+ * unlayered, and unlayered rules such as `* { margin: 0; padding: 0 }` always
+ * beat rules inside `@layer`. Without it, utilities like `p-4` or `m-2` would
+ * be silently overridden.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) important source(none);
+
+@source "../index.html";
+@source "./**/*.{js,jsx,ts,tsx}";

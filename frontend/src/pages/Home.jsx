@@ -1,11 +1,14 @@
-import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { moviesAPI, tvAPI } from '../services/api'
 import MediaCard from '../components/MediaCard'
+import { AnimatedMarqueeHero } from '@/components/ui/hero-3'
+import { HERO_FALLBACK_POSTERS } from '@/lib/hero-fallback-posters'
 import './Home.css'
 
-const BACKDROP_BASE = 'https://image.tmdb.org/t/p/original'
-const POSTER_BASE = 'https://image.tmdb.org/t/p/w500'
+const POSTER_BASE = 'https://image.tmdb.org/t/p/w342'
+const HERO_MAX_POSTERS = 18
+const HERO_MIN_REAL_POSTERS = 6
 
 const SkeletonRow = () => (
   <div className="poster-row">
@@ -36,8 +39,6 @@ const SectionRow = ({ title, items, mediaType, linkTo, loading }) => (
 )
 
 const Home = () => {
-  const navigate = useNavigate()
-  const [hero, setHero] = useState(null)
   const [trendingMovies, setTrendingMovies] = useState([])
   const [trendingTV, setTrendingTV] = useState([])
   const [popularMovies, setPopularMovies] = useState([])
@@ -72,10 +73,6 @@ const Home = () => {
         setPopularMovies(pm.slice(0, 12))
         setTopRatedMovies(trM.slice(0, 12))
         setTopRatedTV(trT.slice(0, 12))
-
-        // Pick hero from trending movies with backdrop
-        const heroItem = tm.find(m => m.backdrop_path) || tm[0]
-        if (heroItem) setHero(heroItem)
       } catch (err) {
         setError(err.message)
       } finally {
@@ -85,56 +82,43 @@ const Home = () => {
     fetchAll()
   }, [])
 
+  // Poster URLs for the hero strip, taken from data the page already loads.
+  // Interleaves movies and TV, de-duplicates, and falls back to local
+  // placeholders until enough real posters are available.
+  const heroImages = useMemo(() => {
+    const lists = [trendingMovies, trendingTV, popularMovies, topRatedMovies, topRatedTV]
+    const longest = Math.max(...lists.map(l => l.length))
+    const urls = []
+    const seen = new Set()
+    for (let i = 0; i < longest && urls.length < HERO_MAX_POSTERS; i++) {
+      for (const list of lists) {
+        const path = list[i]?.poster_path
+        if (!path) continue
+        const url = `${POSTER_BASE}${path}`
+        if (seen.has(url)) continue
+        seen.add(url)
+        urls.push(url)
+        if (urls.length >= HERO_MAX_POSTERS) break
+      }
+    }
+    return urls.length >= HERO_MIN_REAL_POSTERS ? urls : HERO_FALLBACK_POSTERS
+  }, [trendingMovies, trendingTV, popularMovies, topRatedMovies, topRatedTV])
+
   return (
     <div className="home-page">
       {/* Hero */}
-      <section className="home-hero">
-        {hero ? (
-          <>
-            <div className="hero-backdrop">
-              <img src={`${BACKDROP_BASE}${hero.backdrop_path}`} alt={hero.title || hero.name} />
-              <div className="hero-overlay" />
-            </div>
-            <div className="hero-content">
-              <div className="hero-meta">
-                <span className="chip chip-accent">Trending</span>
-                {hero.vote_average > 0 && (
-                  <span className="chip">⭐ {hero.vote_average.toFixed(1)}</span>
-                )}
-                {hero.release_date && (
-                  <span className="chip">{new Date(hero.release_date).getFullYear()}</span>
-                )}
-              </div>
-              <h1 className="hero-title">{hero.title || hero.name}</h1>
-              {hero.overview && (
-                <p className="hero-overview">{hero.overview.substring(0, 200)}...</p>
-              )}
-              <div className="hero-actions">
-                <button className="btn btn-primary hero-btn" onClick={() => navigate(`/movies/${hero.id}`)}>
-                  ▶ View Details
-                </button>
-                <Link to="/movies" className="btn btn-secondary hero-btn">Browse Movies</Link>
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="hero-placeholder">
-            <div className="hero-placeholder-content">
-              <h1>Cinema<span style={{ color: 'var(--accent)' }}>Dive</span></h1>
-              <p>Dive Into Movies. Explore Every Episode.</p>
-              <div className="hero-actions">
-                <Link to="/movies" className="btn btn-primary hero-btn">Browse Movies</Link>
-                <Link to="/tv" className="btn btn-secondary hero-btn">Explore TV Shows</Link>
-              </div>
-              {error && <p className="hero-error">⚠️ {error}</p>}
-            </div>
-          </div>
-        )}
-      </section>
+      <AnimatedMarqueeHero
+        tagline="YOUR NEXT FAVORITE STORY STARTS HERE"
+        title={<>Discover Your Next <span className="text-[color:var(--accent)]">Obsession</span></>}
+        description="Explore unforgettable movies, binge-worthy series, and the stories everyone's talking about."
+        ctaText="Explore Movies"
+        ctaTo="/movies"
+        images={heroImages}
+      />
 
       {/* Content rows */}
       <div className="page-container">
-        {error && !hero && (
+        {error && (
           <div className="state-box">
             <span className="state-icon">⚙️</span>
             <p>{error}</p>

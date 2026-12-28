@@ -58,9 +58,6 @@ class TMDBService {
     const d = details.status === 'fulfilled' ? details.value : null
     if (!d) throw new Error(`Movie ${movieId} not found`)
 
-    const trailerKey = credits.status === 'fulfilled'
-      ? null
-      : null
     const videoResults = videos.status === 'fulfilled' ? (videos.value.results || []) : []
     const trailer = videoResults.find(v => v.type === 'Trailer' && v.site === 'YouTube')
 
@@ -70,11 +67,6 @@ class TMDBService {
       trailerKey: trailer?.key || null,
       similar: similar.status === 'fulfilled' ? (similar.value.results || []).slice(0, 12) : []
     }
-  }
-
-  async getMoviesByGenre(genreId, page = 1, sortBy = 'popularity.desc') {
-    const data = await this.get('/discover/movie', { with_genres: genreId, page, sort_by: sortBy })
-    return { results: data.results || [], totalPages: data.total_pages || 1 }
   }
 
   async discoverMovies({ page = 1, genreId, year, minRating, sortBy = 'popularity.desc' } = {}) {
