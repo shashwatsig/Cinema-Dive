@@ -107,11 +107,11 @@ const Home = () => {
           </div>
         )}
 
-        <SectionRow title="🔥 Trending Movies" items={trendingMovies} mediaType="movie" linkTo="/movies" loading={loading} />
-        <SectionRow title="📺 Trending TV Shows" items={trendingTV} mediaType="tv" linkTo="/tv" loading={loading} />
-        <SectionRow title="🎬 Popular Movies" items={popularMovies} mediaType="movie" linkTo="/movies" loading={loading} />
-        <SectionRow title="⭐ Top Rated Movies" items={topRatedMovies} mediaType="movie" linkTo="/movies?sort=top_rated" loading={loading} />
-        <SectionRow title="🏆 Top Rated TV Shows" items={topRatedTV} mediaType="tv" linkTo="/tv?sort=top_rated" loading={loading} />
+        <SectionRow title="Trending Movies" items={trendingMovies} mediaType="movie" linkTo="/movies" loading={loading} />
+        <SectionRow title="Trending TV Shows" items={trendingTV} mediaType="tv" linkTo="/tv" loading={loading} />
+        <SectionRow title="Popular Movies" items={popularMovies} mediaType="movie" linkTo="/movies" loading={loading} />
+        <SectionRow title="Top Rated Movies" items={topRatedMovies} mediaType="movie" linkTo="/movies?sort=top_rated" loading={loading} />
+        <SectionRow title="Top Rated TV Shows" items={topRatedTV} mediaType="tv" linkTo="/tv?sort=top_rated" loading={loading} />
       </div>
     </div>
   )
