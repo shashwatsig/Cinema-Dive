@@ -215,7 +215,7 @@ export function AnimatedMarqueeHero({
     <section
       aria-labelledby={headingId}
       className={cn(
-        'relative isolate w-full overflow-hidden bg-[var(--bg)] text-[color:var(--text)]',
+        'relative isolate w-full overflow-hidden bg-transparent text-[color:var(--text)]',
         'pt-10 pb-8 sm:pt-14 md:pt-16',
         className
       )}
@@ -234,7 +234,7 @@ export function AnimatedMarqueeHero({
       >
         <motion.p
           variants={itemVariants}
-          className="mb-5 inline-block max-w-full rounded-[1.25rem] border border-[color:var(--accent)] bg-[var(--accent-dim)] px-4 py-1.5 text-center text-[0.65rem] font-semibold uppercase leading-snug tracking-[0.1em] text-balance text-[color:color-mix(in_srgb,var(--accent)_55%,white)] sm:mb-6 sm:text-xs sm:tracking-[0.14em]"
+          className="mb-5 inline-block max-w-full rounded-[1.25rem] border border-[color:rgba(229,184,75,0.4)] bg-[rgba(229,184,75,0.08)] px-4 py-1.5 text-center text-[0.65rem] font-semibold uppercase leading-snug tracking-[0.12em] text-balance text-[color:var(--gold)] sm:mb-6 sm:text-xs sm:tracking-[0.16em]"
         >
           {tagline}
         </motion.p>
@@ -242,7 +242,7 @@ export function AnimatedMarqueeHero({
         <motion.h1
           id={headingId}
           variants={itemVariants}
-          className="text-balance text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl md:text-6xl"
+          className="font-[family-name:var(--font-display)] text-balance text-4xl font-bold leading-[1.1] tracking-tight text-[color:var(--text)] sm:text-5xl md:text-6xl"
         >
           {title}
         </motion.h1>

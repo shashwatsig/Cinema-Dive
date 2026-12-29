@@ -43,7 +43,9 @@ export const moviesAPI = {
   topRated: (page = 1) => api.get(`/movies/top-rated?page=${page}`),
   discover: (params) => api.get('/movies/discover', { params }),
   genres: () => api.get('/movies/genres'),
-  details: (id) => api.get(`/movies/${id}`)
+  details: (id) => api.get(`/movies/${id}`),
+  insights: (id) => api.get(`/movies/${id}/insights`),
+  recommendations: (id) => api.get(`/movies/${id}/recommendations`)
 }
 
 export const tvAPI = {
@@ -53,7 +55,9 @@ export const tvAPI = {
   discover: (params) => api.get('/tv/discover', { params }),
   genres: () => api.get('/tv/genres'),
   details: (id) => api.get(`/tv/${id}`),
-  season: (id, seasonNumber) => api.get(`/tv/${id}/season/${seasonNumber}`)
+  season: (id, seasonNumber) => api.get(`/tv/${id}/season/${seasonNumber}`),
+  insights: (id) => api.get(`/tv/${id}/insights`),
+  recommendations: (id) => api.get(`/tv/${id}/recommendations`)
 }
 
 export const searchAPI = {
@@ -75,6 +79,13 @@ export const favoritesAPI = {
   add: (item) => api.post('/favorites', item),
   remove: (id) => api.delete(`/favorites/${id}`),
   removeByTmdb: (tmdbId, mediaType) => api.delete(`/favorites/item/${tmdbId}/${mediaType}`)
+}
+
+export const chatAPI = {
+  ask: (payload) => api.post('/chat', payload),
+  history: (limit = 20) => api.get(`/chat/history?limit=${limit}`),
+  feedback: (payload) => api.post('/chat/feedback', payload),
+  health: () => api.get('/chat/health')
 }
 
 export default api

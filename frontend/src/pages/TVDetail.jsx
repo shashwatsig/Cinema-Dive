@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { tvAPI, watchlistAPI, favoritesAPI } from '../services/api'
 import { useAuth } from '../hooks/useAuth'
-import MediaCard from '../components/MediaCard'
+import PosterRow from '../components/PosterRow'
+import MediaInsightsSection from '../components/MediaInsightsSection'
 import './DetailPage.css'
 
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/original'
@@ -207,6 +208,12 @@ const TVDetail = () => {
                 onClick={toggleFavorite} disabled={actionLoading}>
                 {inFavorites ? '♥ Favorited' : '♡ Favorite'}
               </button>
+              <Link
+                to={`/assistant?title=${encodeURIComponent(show.name)}&type=tv&id=${show.id}`}
+                className="btn btn-ghost"
+              >
+                🤖 Ask AI
+              </Link>
             </div>
           </div>
         </div>
@@ -292,13 +299,14 @@ const TVDetail = () => {
           </section>
         )}
 
+        {/* Audience & AI Insights */}
+        <MediaInsightsSection mediaType="tv" mediaId={id} />
+
         {/* Similar */}
         {show.similar?.length > 0 && (
           <section className="detail-section">
             <h2 className="detail-section-title">Similar Shows</h2>
-            <div className="poster-row">
-              {show.similar.slice(0, 8).map(s => <MediaCard key={s.id} item={s} mediaType="tv" />)}
-            </div>
+            <PosterRow items={show.similar} mediaType="tv" />
           </section>
         )}
       </div>

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { moviesAPI, watchlistAPI, favoritesAPI } from '../services/api'
 import { useAuth } from '../hooks/useAuth'
-import MediaCard from '../components/MediaCard'
+import PosterRow from '../components/PosterRow'
+import MediaInsightsSection from '../components/MediaInsightsSection'
 import './DetailPage.css'
 
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/original'
@@ -185,6 +186,12 @@ const MovieDetail = () => {
               >
                 {inFavorites ? '♥ Favorited' : '♡ Favorite'}
               </button>
+              <Link
+                to={`/assistant?title=${encodeURIComponent(movie.title)}&type=movie&id=${movie.id}`}
+                className="btn btn-ghost"
+              >
+                🤖 Ask AI
+              </Link>
             </div>
           </div>
         </div>
@@ -210,13 +217,14 @@ const MovieDetail = () => {
           </section>
         )}
 
+        {/* Audience & AI Insights */}
+        <MediaInsightsSection mediaType="movie" mediaId={id} />
+
         {/* Similar */}
         {movie.similar?.length > 0 && (
           <section className="detail-section">
             <h2 className="detail-section-title">Similar Movies</h2>
-            <div className="poster-row">
-              {movie.similar.slice(0, 8).map(m => <MediaCard key={m.id} item={m} mediaType="movie" />)}
-            </div>
+            <PosterRow items={movie.similar} mediaType="movie" />
           </section>
         )}
       </div>

@@ -1,5 +1,7 @@
 const express = require('express')
 const tmdb = require('../services/tmdbService')
+const aiInsightService = require('../services/aiInsightService')
+const { STATIC_TRENDING_SERIES } = require('../data/staticFallback')
 
 const router = express.Router()
 
@@ -23,7 +25,7 @@ router.get('/trending', async (req, res) => {
     const data = await cached(`trending-tv-${page}`, () => tmdb.getTrendingTV(page))
     res.json(data)
   } catch (err) {
-    res.status(500).json({ message: err.message })
+    res.json({ results: STATIC_TRENDING_SERIES, totalPages: 1, fallback: true })
   }
 })
 
@@ -35,7 +37,7 @@ router.get('/popular', async (req, res) => {
     const data = await cached(`popular-tv-${page}`, () => tmdb.getPopularTV(page))
     res.json(data)
   } catch (err) {
-    res.status(500).json({ message: err.message })
+    res.json({ results: STATIC_TRENDING_SERIES, totalPages: 1, fallback: true })
   }
 })
 
@@ -47,7 +49,8 @@ router.get('/top-rated', async (req, res) => {
     const data = await cached(`top-rated-tv-${page}`, () => tmdb.getTopRatedTV(page))
     res.json(data)
   } catch (err) {
-    res.status(500).json({ message: err.message })
+    const sorted = [...STATIC_TRENDING_SERIES].sort((a, b) => b.vote_average - a.vote_average)
+    res.json({ results: sorted, totalPages: 1, fallback: true })
   }
 })
 
@@ -90,6 +93,35 @@ router.get('/:id/season/:seasonNumber', async (req, res) => {
     res.json(data)
   } catch (err) {
     res.status(500).json({ message: err.message })
+  }
+})
+
+// GET /api/tv/:id/recommendations
+router.get('/:id/recommendations', async (req, res) => {
+  if (!tmdb.isConfigured()) return notConfigured(res)
+  try {
+    const data = await cached(`tv-recs-${req.params.id}`, async () => {
+      const { details, candidates, genreMap } = await tmdb.getMediaRecommendationsData('tv', req.params.id)
+      return aiInsightService.generateExplainableRecommendations(details, candidates, genreMap, 'tv')
+    })
+    res.json(data)
+  } catch (err) {
+    res.status(err.message.includes('not found') ? 404 : 500).json({ message: err.message })
+  }
+})
+
+// GET /api/tv/:id/insights
+router.get('/:id/insights', async (req, res) => {
+  if (!tmdb.isConfigured()) return notConfigured(res)
+  try {
+    const data = await cached(`tv-insights-${req.params.id}`, async () => {
+      const { details, reviews } = await tmdb.getMediaInsightsData('tv', req.params.id)
+      const whyInsights = aiInsightService.generateWhyInsights(reviews, details)
+      return { whyInsights }
+    })
+    res.json(data)
+  } catch (err) {
+    res.status(err.message.includes('not found') ? 404 : 500).json({ message: err.message })
   }
 })
 

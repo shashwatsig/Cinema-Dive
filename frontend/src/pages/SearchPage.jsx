@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { AlertTriangle, ChevronLeft, ChevronRight, Film, Search } from 'lucide-react'
 import { searchAPI } from '../services/api'
 import MediaCard from '../components/MediaCard'
+import SearchField from '../components/SearchField'
 import './DiscoverPage.css'
 
 const SearchPage = () => {
@@ -53,12 +55,15 @@ const SearchPage = () => {
       </div>
 
       <form className="discover-filters" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          className="filter-search"
+        <SearchField
           placeholder="Search movies and TV shows..."
+          ariaLabel="Search movies and TV shows"
           value={inputValue}
           onChange={e => setInputValue(e.target.value)}
+          onClear={() => {
+            setInputValue('')
+            if (q) setSearchParams({})
+          }}
           autoFocus
         />
         <button type="submit" className="btn btn-primary">Search</button>
@@ -70,7 +75,7 @@ const SearchPage = () => {
 
       {error && (
         <div className="state-box">
-          <span className="state-icon">⚠️</span>
+          <span className="state-icon"><AlertTriangle size={36} strokeWidth={1.5} aria-hidden="true" /></span>
           <p>{error}</p>
         </div>
       )}
@@ -91,13 +96,13 @@ const SearchPage = () => {
         <>
           {results.length === 0 && q && !error && (
             <div className="state-box">
-              <span className="state-icon">🔍</span>
+              <span className="state-icon"><Search size={36} strokeWidth={1.5} aria-hidden="true" /></span>
               <p>No results found for "{q}"</p>
             </div>
           )}
           {!q && (
             <div className="state-box">
-              <span className="state-icon">🎬</span>
+              <span className="state-icon"><Film size={36} strokeWidth={1.5} aria-hidden="true" /></span>
               <p>Type something to search movies and TV shows</p>
             </div>
           )}
@@ -111,9 +116,13 @@ const SearchPage = () => {
 
       {totalPages > 1 && !loading && results.length > 0 && (
         <div className="pagination">
-          <button className="btn btn-ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Prev</button>
+          <button className="btn btn-ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /> Prev
+          </button>
           <span className="page-info">Page {page} of {totalPages}</span>
-          <button className="btn btn-ghost" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>Next →</button>
+          <button className="btn btn-ghost" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+            Next <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          </button>
         </div>
       )}
     </div>

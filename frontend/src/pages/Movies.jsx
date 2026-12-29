@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { AlertTriangle, ChevronLeft, ChevronRight, Film } from 'lucide-react'
 import { moviesAPI, searchAPI } from '../services/api'
 import MediaCard from '../components/MediaCard'
+import SearchField from '../components/SearchField'
 import './DiscoverPage.css'
 
 const SORT_OPTIONS = [
@@ -82,40 +84,40 @@ const Movies = () => {
       </div>
 
       <div className="discover-filters">
-        <input
-          type="text"
-          className="filter-search"
+        <SearchField
           placeholder="Search movies..."
+          ariaLabel="Search movies"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
+          onClear={() => setSearchQuery('')}
         />
 
-        <select className="filter-select" value={genreId} onChange={e => updateParam('genre', e.target.value)}>
+        <select className="filter-select" aria-label="Filter by genre" value={genreId} onChange={e => updateParam('genre', e.target.value)}>
           <option value="">All Genres</option>
           {genres.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
         </select>
 
-        <select className="filter-select" value={year} onChange={e => updateParam('year', e.target.value)}>
+        <select className="filter-select" aria-label="Filter by release year" value={year} onChange={e => updateParam('year', e.target.value)}>
           <option value="">Any Year</option>
           {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
         </select>
 
-        <select className="filter-select" value={minRating} onChange={e => updateParam('rating', e.target.value)}>
+        <select className="filter-select" aria-label="Filter by minimum rating" value={minRating} onChange={e => updateParam('rating', e.target.value)}>
           <option value="">Any Rating</option>
-          <option value="9">9+ ⭐</option>
-          <option value="8">8+ ⭐</option>
-          <option value="7">7+ ⭐</option>
-          <option value="6">6+ ⭐</option>
+          <option value="9">9+ Rating</option>
+          <option value="8">8+ Rating</option>
+          <option value="7">7+ Rating</option>
+          <option value="6">6+ Rating</option>
         </select>
 
-        <select className="filter-select" value={sortBy} onChange={e => updateParam('sort', e.target.value)}>
+        <select className="filter-select" aria-label="Sort movies" value={sortBy} onChange={e => updateParam('sort', e.target.value)}>
           {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       </div>
 
       {error && (
         <div className="state-box">
-          <span className="state-icon">⚠️</span>
+          <span className="state-icon"><AlertTriangle size={36} strokeWidth={1.5} aria-hidden="true" /></span>
           <p>{error}</p>
           <button className="btn btn-primary" onClick={fetchMovies}>Retry</button>
         </div>
@@ -137,7 +139,7 @@ const Movies = () => {
         <>
           {movies.length === 0 && !error && (
             <div className="state-box">
-              <span className="state-icon">🎬</span>
+              <span className="state-icon"><Film size={36} strokeWidth={1.5} aria-hidden="true" /></span>
               <p>No movies found. Try adjusting your filters.</p>
             </div>
           )}
@@ -149,9 +151,13 @@ const Movies = () => {
 
       {totalPages > 1 && !loading && (
         <div className="pagination">
-          <button className="btn btn-ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Prev</button>
+          <button className="btn btn-ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /> Prev
+          </button>
           <span className="page-info">Page {page} of {totalPages}</span>
-          <button className="btn btn-ghost" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>Next →</button>
+          <button className="btn btn-ghost" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+            Next <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          </button>
         </div>
       )}
     </div>

@@ -11,6 +11,7 @@ import Watchlist from './pages/Watchlist'
 import Favorites from './pages/Favorites'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Assistant from './pages/Assistant'
 function App() {
   return (
     <AuthProvider>
@@ -29,6 +30,7 @@ function App() {
               <Route path="/favorites" element={<Favorites />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/assistant" element={<Assistant />} />
             </Routes>
           </main>
         </div>

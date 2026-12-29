@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { moviesAPI, tvAPI } from '../services/api'
-import MediaCard from '../components/MediaCard'
+import PosterRow from '../components/PosterRow'
 import { AnimatedMarqueeHero } from '@/components/ui/hero-3'
 import { HERO_FALLBACK_POSTERS } from '@/lib/hero-fallback-posters'
 import './Home.css'
@@ -10,31 +10,13 @@ const POSTER_BASE = 'https://image.tmdb.org/t/p/w342'
 const HERO_MAX_POSTERS = 18
 const HERO_MIN_REAL_POSTERS = 6
 
-const SkeletonRow = () => (
-  <div className="poster-row">
-    {Array.from({ length: 6 }).map((_, i) => (
-      <div key={i} className="media-card">
-        <div className="poster-wrap skeleton" style={{ aspectRatio: '2/3' }} />
-        <div className="card-info">
-          <div className="skeleton" style={{ height: 14, width: '80%', marginBottom: 6 }} />
-          <div className="skeleton" style={{ height: 12, width: '40%' }} />
-        </div>
-      </div>
-    ))}
-  </div>
-)
-
 const SectionRow = ({ title, items, mediaType, linkTo, loading }) => (
   <div className="section-row">
     <div className="row-header">
       <h2 className="row-title">{title}</h2>
       {linkTo && <Link to={linkTo} className="row-link">See all →</Link>}
     </div>
-    {loading ? <SkeletonRow /> : (
-      <div className="poster-row">
-        {items.map(item => <MediaCard key={item.id} item={item} mediaType={mediaType} />)}
-      </div>
-    )}
+    <PosterRow items={items} mediaType={mediaType} loading={loading} />
   </div>
 )
 
@@ -68,11 +50,11 @@ const Home = () => {
           setError('TMDB API key not configured. Please set TMDB_API_READ_ACCESS_TOKEN in backend .env')
         }
 
-        setTrendingMovies(tm.slice(0, 12))
-        setTrendingTV(tt.slice(0, 12))
-        setPopularMovies(pm.slice(0, 12))
-        setTopRatedMovies(trM.slice(0, 12))
-        setTopRatedTV(trT.slice(0, 12))
+        setTrendingMovies(tm)
+        setTrendingTV(tt)
+        setPopularMovies(pm)
+        setTopRatedMovies(trM)
+        setTopRatedTV(trT)
       } catch (err) {
         setError(err.message)
       } finally {
@@ -109,7 +91,7 @@ const Home = () => {
       {/* Hero */}
       <AnimatedMarqueeHero
         tagline="YOUR NEXT FAVORITE STORY STARTS HERE"
-        title={<>Discover Your Next <span className="text-[color:var(--accent)]">Obsession</span></>}
+        title={<>Discover Your Next <span className="text-[color:var(--gold)]">Obsession</span></>}
         description="Explore unforgettable movies, binge-worthy series, and the stories everyone's talking about."
         ctaText="Explore Movies"
         ctaTo="/movies"

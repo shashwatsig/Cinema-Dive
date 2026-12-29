@@ -76,6 +76,7 @@ app.use('/api/tv', require('./routes/tv'))
 app.use('/api/search', require('./routes/search'))
 app.use('/api/watchlist', requireDB, require('./routes/watchlist'))
 app.use('/api/favorites', requireDB, require('./routes/favorites'))
+app.use('/api/chat', require('./routes/chat'))
 
 app.get('/api/health', async (req, res) => {
   if (!isDBConnected() && process.env.MONGODB_URI) {

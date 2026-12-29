@@ -65,7 +65,7 @@ class TMDBService {
       ...d,
       credits: credits.status === 'fulfilled' ? credits.value : { cast: [], crew: [] },
       trailerKey: trailer?.key || null,
-      similar: similar.status === 'fulfilled' ? (similar.value.results || []).slice(0, 12) : []
+      similar: similar.status === 'fulfilled' ? (similar.value.results || []).slice(0, 20) : []
     }
   }
 
@@ -112,7 +112,7 @@ class TMDBService {
       ...d,
       credits: credits.status === 'fulfilled' ? credits.value : { cast: [], crew: [] },
       trailerKey: trailer?.key || null,
-      similar: similar.status === 'fulfilled' ? (similar.value.results || []).slice(0, 12) : []
+      similar: similar.status === 'fulfilled' ? (similar.value.results || []).slice(0, 20) : []
     }
   }
 
@@ -158,6 +158,40 @@ class TMDBService {
   async getTVGenres() {
     const data = await this.get('/genre/tv/list')
     return data.genres || []
+  }
+
+  async getMediaInsightsData(mediaType, id) {
+    const [detailsRes, reviewsRes] = await Promise.allSettled([
+      this.get(`/${mediaType}/${id}`),
+      this.get(`/${mediaType}/${id}/reviews`, { page: 1 })
+    ])
+    if (detailsRes.status !== 'fulfilled' || !detailsRes.value) {
+      throw new Error(`${mediaType === 'movie' ? 'Movie' : 'TV show'} ${id} not found`)
+    }
+    const reviews = reviewsRes.status === 'fulfilled' ? (reviewsRes.value.results || []) : []
+    return { details: detailsRes.value, reviews }
+  }
+
+  async getMediaRecommendationsData(mediaType, id) {
+    const [detailsRes, recRes, similarRes, genresRes] = await Promise.allSettled([
+      this.get(`/${mediaType}/${id}`),
+      this.get(`/${mediaType}/${id}/recommendations`, { page: 1 }),
+      this.get(`/${mediaType}/${id}/similar`, { page: 1 }),
+      this.get(`/genre/${mediaType}/list`)
+    ])
+
+    if (detailsRes.status !== 'fulfilled' || !detailsRes.value) {
+      throw new Error(`${mediaType === 'movie' ? 'Movie' : 'TV show'} ${id} not found`)
+    }
+
+    const recList = recRes.status === 'fulfilled' ? (recRes.value.results || []) : []
+    const simList = similarRes.status === 'fulfilled' ? (similarRes.value.results || []) : []
+    const candidates = recList.length >= 4 ? recList : [...recList, ...simList]
+
+    const genreList = genresRes.status === 'fulfilled' ? (genresRes.value.genres || []) : []
+    const genreMap = Object.fromEntries(genreList.map((g) => [g.id, g.name]))
+
+    return { details: detailsRes.value, candidates, genreMap }
   }
 
   isConfigured() {
